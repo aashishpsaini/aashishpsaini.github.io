@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>sainilabs — enterprise software & Android games</title>
-<meta name="description" content="sainilabs builds Clozdl, an enterprise sales CRM, alongside a family of small single-player Android games and Sangrah, an offline devotional library.">
+<meta name="description" content="sainilabs builds Clozdl, an enterprise sales CRM, alongside Kistwise (EMI and loan planner), Barabar (udhaar and hisaab tracker), a family of small single-player Android games and Sangrah, an offline devotional library.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236ee7ff'/%3E%3Cstop offset='100%25' stop-color='%237c8bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='26' height='26' rx='6' fill='%2308090d'/%3E%3Cpath d='M20 7C20 7 19 4.2 14.5 4.2C10.6 4.2 9 6 9 8C9 13 19 12 19 17.5C19 19.8 16.8 21.8 13 21.8C8 21.8 6.5 18.5 6.5 18.5' stroke='url(%23g)' stroke-width='2.4' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='20' cy='7' r='3' fill='%236ee7ff'/%3E%3Ccircle cx='6.5' cy='18.5' r='3' fill='%23b98bff'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -180,6 +180,28 @@
   .game-links a { color: var(--accent); font-weight: 600; }
   .game-links a.muted { color: var(--ink-faint); font-weight: 500; }
   .game-links a:hover { color: var(--ink); }
+  .game { position: relative; }
+  .new-badge {
+    position: absolute; top: 18px; right: 18px;
+    font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700;
+    color: var(--accent); background: rgba(110,231,255,0.10);
+    border: 1px solid rgba(110,231,255,0.35); border-radius: 999px; padding: 3px 9px;
+  }
+
+  /* ---- money apps ---- */
+  .money { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 820px) { .money { grid-template-columns: 1fr; } }
+  .money .app-card { display: flex; flex-direction: column; padding: 30px; }
+  .app-head { display: flex; align-items: center; gap: 16px; }
+  .app-head img { width: 64px; height: 64px; border-radius: 16px; border: 1px solid var(--border); display: block; }
+  .app-head h3 { margin: 0; font-size: 1.45rem; letter-spacing: -0.02em; }
+  .app-head .tagline { color: var(--ink-faint); font-size: 0.88rem; margin-top: 2px; }
+  .money p { color: var(--ink-dim); margin: 18px 0 0; }
+  .money ul { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .money li { display: flex; gap: 9px; align-items: flex-start; font-size: 0.92rem; }
+  .money li .tick { color: var(--accent); font-weight: 700; }
+  .money .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; }
+  .money .cta-row { margin-top: auto; padding-top: 24px; }
 
   /* ---- sangrah ---- */
   .sangrah { display: grid; grid-template-columns: 1fr 1.2fr; gap: 26px; align-items: center; }
@@ -238,6 +260,7 @@
     </a>
     <nav class="nav-links">
       <a href="#clozdl">Clozdl</a>
+      <a href="#money">Money apps</a>
       <a href="#games">Games</a>
       <a href="#sangrah">Sangrah</a>
       <a href="#propertymakers">PropertyMakers</a>
@@ -252,16 +275,17 @@
     <span class="eyebrow"><span class="pulse"></span> Independent software studio</span>
     <h1>We build <span class="grad">enterprise software</span> and fun to play Android games.</h1>
     <p class="lede">
-      From Clozdl — a full-stack sales CRM running in production — to a family of
-      single-player Android arcade games and Sangrah, an offline devotional library.
-      One studio, shipped end to end.
+      From Clozdl — a full-stack sales CRM running in production — to Kistwise and
+      Barabar for everyday money, a family of single-player Android games, and
+      Sangrah, an offline devotional library. One studio, shipped end to end.
     </p>
     <div class="cta-row">
       <a class="btn btn-primary" href="#clozdl">Explore Clozdl →</a>
       <a class="btn btn-ghost" href="#games">Browse the games</a>
     </div>
     <div class="stats">
-      <div class="stat"><div class="n">13</div><div class="l">Android games</div></div>
+      <div class="stat"><div class="n">16</div><div class="l">Android games</div></div>
+      <div class="stat"><div class="n">2</div><div class="l">Money apps</div></div>
       <div class="stat"><div class="n">1</div><div class="l">Enterprise product</div></div>
       <div class="stat"><div class="n">10</div><div class="l">Scripts in Sangrah</div></div>
       <div class="stat"><div class="n">100%</div><div class="l">Built in-house</div></div>
@@ -328,6 +352,81 @@
   </section>
 </div>
 
+<!-- ============ MONEY APPS ============ -->
+<div class="wrap">
+  <section id="money">
+    <div class="sec-head">
+      <div>
+        <div class="sec-tag">Android · Everyday money</div>
+        <h2>Money apps, private by design</h2>
+        <p class="sec-sub">
+          Two apps for the money that runs a household — loans and EMIs, and the small
+          hisaabs between people. No sign-up, no bank connection; your data stays on your phone.
+        </p>
+      </div>
+    </div>
+
+    <div class="money">
+      <div class="card app-card" id="kistwise">
+        <div class="app-head">
+          <img src="assets/logos/kistwise.png" alt="Kistwise icon" width="64" height="64" loading="lazy">
+          <div>
+            <span class="kicker">New</span>
+            <h3 style="margin-top:8px;">Kistwise</h3>
+            <div class="tagline">EMI &amp; loan planner</div>
+          </div>
+        </div>
+        <p>Know before you borrow, and get out of debt faster. Kistwise works out any loan to the rupee, tells you what you can really afford, and shows exactly what a prepayment saves.</p>
+        <ul>
+          <li><span class="tick">✦</span> EMI schedule that matches your bank</li>
+          <li><span class="tick">✦</span> Part payment &amp; prepayment planner, debt-free date</li>
+          <li><span class="tick">✦</span> "Can I afford it?" — ask in plain words</li>
+          <li><span class="tick">✦</span> Track every loan, with EMI reminders</li>
+          <li><span class="tick">✦</span> 84 calculators: SIP, PPF, FD, income tax, CTC to in-hand</li>
+        </ul>
+        <div class="tags">
+          <span class="chip">English &amp; हिन्दी</span>
+          <span class="chip">No sign-up</span>
+          <span class="chip">No SMS reading</span>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.sainilabs.kistwise" target="_blank" rel="noopener">Get Kistwise →</a>
+          <a class="btn btn-ghost" href="https://aashishpsaini.github.io/policy/kistwise/">Privacy policy</a>
+        </div>
+      </div>
+
+      <div class="card app-card" id="barabar">
+        <div class="app-head">
+          <img src="assets/logos/barabar.png" alt="Barabar icon" width="64" height="64" loading="lazy">
+          <div>
+            <span class="kicker">New</span>
+            <h3 style="margin-top:8px;">Barabar</h3>
+            <div class="tagline">Udhaar &amp; hisaab tracker</div>
+          </div>
+        </div>
+        <p>Every hisaab, settled. The money between you and the people around you — friends, the milkman, the maid, tenants, roommates — kept in one place and sent on WhatsApp.</p>
+        <ul>
+          <li><span class="tick">✦</span> Udhaar with polite WhatsApp reminders</li>
+          <li><span class="tick">✦</span> Milk, newspaper, water — counted daily, no entry needed</li>
+          <li><span class="tick">✦</span> Maid, cook, driver: leaves, advances, payslip PDF</li>
+          <li><span class="tick">✦</span> Rent &amp; electricity per tenant</li>
+          <li><span class="tick">✦</span> Split with roommates, settle in the fewest payments</li>
+        </ul>
+        <div class="tags">
+          <span class="chip">13 languages</span>
+          <span class="chip">Any currency</span>
+          <span class="chip">No sign-up</span>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.sainilabs.barabar" target="_blank" rel="noopener">Get Barabar →</a>
+          <a class="btn btn-ghost" href="barabar/">About</a>
+          <a class="btn btn-ghost" href="https://aashishpsaini.github.io/policy/barabar/">Privacy policy</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
 <!-- ============ GAMES ============ -->
 <div class="wrap">
   <section id="games">
@@ -343,6 +442,39 @@
     </div>
 
     <div class="games">
+      <div class="card game">
+        <span class="new-badge">New</span>
+        <div class="glyph"><img src="assets/logos/caterpath.png" alt="Caterpath icon" width="46" height="46" loading="lazy"></div>
+        <h3>Caterpath</h3>
+        <p>A cosy path puzzle. Drag the caterpillar through every tile, munch the leaves 1-2-3 in order, and finish on the flower.</p>
+        <div class="game-links">
+          <a href="https://play.google.com/store/apps/details?id=com.sainilabs.caterpath" target="_blank" rel="noopener">Google Play</a>
+          <a class="muted" href="https://aashishpsaini.github.io/policy/caterpath/">Privacy</a>
+        </div>
+      </div>
+
+      <div class="card game">
+        <span class="new-badge">New</span>
+        <div class="glyph"><img src="assets/logos/snoozyquilt.png" alt="Snoozy Quilt icon" width="46" height="46" loading="lazy"></div>
+        <h3>Snoozy Quilt</h3>
+        <p>Patches-style logic. Spread blankets to tuck in every sleepy pet; each pet's number and pose sets the blanket's shape.</p>
+        <div class="game-links">
+          <a href="https://play.google.com/store/apps/details?id=com.sainilabs.snoozyquilt" target="_blank" rel="noopener">Google Play</a>
+          <a class="muted" href="https://aashishpsaini.github.io/policy/snoozyquilt/">Privacy</a>
+        </div>
+      </div>
+
+      <div class="card game">
+        <span class="new-badge">New</span>
+        <div class="glyph"><img src="assets/logos/hoppypatch.png" alt="Hoppy Patch icon" width="46" height="46" loading="lazy"></div>
+        <h3>Hoppy Patch</h3>
+        <p>A tents-and-trees logic puzzle with bunnies. A bunny beside every crop, none touching, and hints that teach — no guessing.</p>
+        <div class="game-links">
+          <a href="https://play.google.com/store/apps/details?id=com.sainilabs.hoppypatch" target="_blank" rel="noopener">Google Play</a>
+          <a class="muted" href="https://aashishpsaini.github.io/policy/hoppypatch/">Privacy</a>
+        </div>
+      </div>
+
       <div class="card game">
         <div class="glyph"><img src="assets/logos/sumo.png" alt="Sumo Fire Arts icon" width="46" height="46" loading="lazy"></div>
         <h3>Sumo Fire Arts</h3>
@@ -554,6 +686,8 @@
       </div>
       <div class="foot-links">
         <a href="#clozdl">Clozdl</a>
+        <a href="#kistwise">Kistwise</a>
+        <a href="#barabar">Barabar</a>
         <a href="#games">Games</a>
         <a href="#sangrah">Sangrah</a>
         <a href="#propertymakers">PropertyMakers</a>
