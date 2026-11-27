@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Barabar hisaab</title>
+<meta name="description" content="A hisaab shared from the Barabar app.">
+<style>
+  :root {
+    --paper: #F6F6FA; --ink: #161A2E; --muted: #676C85; --card: #fff; --line: #E3E4EE;
+    --top: #3B4CD0; --bottom: #1D2A85; --get: #138A55; --pay: #D1453B; --accent: #2F3FB8;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper: #0E1020; --ink: #E4E5F0; --muted: #9A9EB8; --card: #171A2E; --line: #262A45; --top: #2E3BA6; --bottom: #151C55; --get: #4CD39A; --pay: #FF7A6E; --accent: #AEB8FF; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 20px 16px 40px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; margin-bottom: 14px; }
+  .logo { width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg, var(--top), var(--bottom)); display: grid; place-items: center; }
+  .logo i { display: block; height: 4px; border-radius: 4px; background: #fff; margin: 3px 0; }
+  .hero { border-radius: 24px; padding: 22px 20px; color: #fff; background: linear-gradient(135deg, var(--top), var(--bottom)); }
+  .hero h1 { margin: 0; font-size: 20px; }
+  .hero .sub { opacity: .8; font-size: 13px; margin-top: 2px; }
+  .hero .label { margin-top: 16px; opacity: .9; font-size: 14px; }
+  .hero .amount { font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 14px 16px; margin-top: 14px; }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+  .row span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .hist .row { border-bottom: 1px solid var(--line); padding: 9px 0; }
+  .hist .row:last-child { border: 0; }
+  .hist small { color: var(--muted); display: block; }
+  h2 { font-size: 16px; margin: 4px 0 6px; }
+  .pay { display: grid; gap: 10px; margin-top: 14px; }
+  .btn { display: block; text-align: center; text-decoration: none; padding: 13px; border-radius: 14px; font-weight: 700; background: var(--accent); color: #fff; }
+  @media (prefers-color-scheme: dark) { .btn { color: #101A70; } }
+  .cta { margin-top: 22px; text-align: center; color: var(--muted); font-size: 14px; }
+  .cta a { color: var(--accent); font-weight: 700; }
+  .err { text-align: center; color: var(--muted); padding: 40px 0; }
+</style>
+</head>
+<body>
+<main id="app">
+  <div class="brand"><div class="logo"><div><i style="width:16px"></i><i style="width:11px"></i></div></div>Barabar</div>
+  <div class="err" id="msg">Opening the hisaab…</div>
+</main>
+<script>
+// The hisaab is inside the link after '#'. Browsers never send that part to a server,
+// so this page shows it without anyone storing it.
+(async function () {
+  const app = document.getElementById('app');
+  const msg = document.getElementById('msg');
+  const play = 'https://play.google.com/store/apps/details?id=com.sainilabs.barabar';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const safeUrl = (u) => /^(https:\/\/|upi:\/\/)/i.test(u) ? u : '#';
+  try {
+    const token = location.hash.slice(1);
+    if (!token) throw new Error('empty');
+    const b64 = token.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((token.length + 3) % 4);
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    const s = JSON.parse(await new Response(stream).text());
+    document.documentElement.dir = s.dir === 'rtl' ? 'rtl' : 'ltr';
+    document.title = s.title + ' · Barabar';
+    const color = s.tone === 'pay' ? 'var(--pay)' : s.tone === 'get' ? 'var(--get)' : '#fff';
+    let html = `<section class="hero"><h1>${esc(s.title)}</h1><div class="sub">${esc(s.subtitle)}</div>
+      <div class="label">${esc(s.label)}</div><div class="amount">${esc(s.amount)}</div></section>`;
+    if (s.pay && s.pay.length) html += `<div class="pay">${s.pay.map((p) => `<a class="btn" href="${esc(safeUrl(p[1]))}" rel="noopener">${esc(p[0])}</a>`).join('')}</div>`;
+    if (s.lines && s.lines.length) html += `<section class="card">${s.lines.map((l) => `<div class="row"><span>${esc(l[0])}</span><span>${esc(l[1])}</span></div>`).join('')}</section>`;
+    if (s.history && s.history.length) html += `<section class="card hist"><h2>${esc(s.historyTitle)}</h2>${s.history.map((h) => `<div class="row"><span>${esc(h[1])}<small>${esc(h[0])}</small></span><span>${esc(h[2])}</span></div>`).join('')}</section>`;
+    // "Open in Barabar": the app imports this hisaab from its side. On Android, Chrome hands
+    // the intent link to the app, or falls back to Google Play when it isn't installed.
+    if (s.m && /android/i.test(navigator.userAgent)) {
+      const open = `intent://import?t=${encodeURIComponent(token)}#Intent;scheme=barabar;package=com.sainilabs.barabar;S.browser_fallback_url=${encodeURIComponent(play)};end`;
+      html += `<div class="pay"><a class="btn" style="background:transparent;border:2px solid var(--accent);color:var(--accent)" href="${open}">${esc(s.open || 'Open in Barabar')}</a></div>`;
+    }
+    html += `<p class="cta">${esc(s.footer)}<br><a href="${play}" rel="noopener">${esc(s.cta)}</a></p>`;
+    msg.remove();
+    app.insertAdjacentHTML('beforeend', html);
+  } catch (e) {
+    msg.innerHTML = `This link doesn't hold a hisaab, or it was cut short.<br><br><a href="${play}">Get Barabar, the free hisaab app</a>`;
+  }
+})();
+</script>
+</body>
+</html>
