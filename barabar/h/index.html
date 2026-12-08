@@ -39,6 +39,14 @@
   .cta { margin-top: 22px; text-align: center; color: var(--muted); font-size: 14px; }
   .cta a { color: var(--accent); font-weight: 700; }
   .err { text-align: center; color: var(--muted); padding: 40px 0; }
+  form.add { display: grid; gap: 10px; }
+  form.add label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+  form.add input, form.add select { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .who { display: flex; flex-wrap: wrap; gap: 8px; }
+  .who label { display: flex; align-items: center; gap: 6px; color: var(--ink); font-size: 15px; border: 1px solid var(--line); border-radius: 20px; padding: 6px 12px; }
+  .hint { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
+  button.btn { border: 0; width: 100%; font: inherit; font-weight: 700; cursor: pointer; }
+  button.ghost { background: transparent; border: 2px solid var(--accent); color: var(--accent); }
 </style>
 </head>
 <body>
@@ -55,13 +63,37 @@
   const play = 'https://play.google.com/store/apps/details?id=com.sainilabs.barabar&referrer=utm_source%3Dshared_page%26utm_medium%3Dshare%26utm_campaign%3Dhisaab';
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const safeUrl = (u) => /^(https:\/\/|upi:\/\/)/i.test(u) ? u : '#';
-  try {
-    const token = location.hash.slice(1);
-    if (!token) throw new Error('empty');
+  const unpack = async (token) => {
     const b64 = token.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((token.length + 3) % 4);
     const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-    const s = JSON.parse(await new Response(stream).text());
+    return JSON.parse(await new Response(stream).text());
+  };
+  const pack = async (obj) => {
+    const stream = new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    let bin = '';
+    bytes.forEach((b) => { bin += String.fromCharCode(b); });
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+  const openApp = (q) => `intent://import?${q}#Intent;scheme=barabar;package=com.sainilabs.barabar;S.browser_fallback_url=${encodeURIComponent(play)};end`;
+  try {
+    const token = location.hash.slice(1);
+    if (!token) throw new Error('empty');
+    // A member's reply: expenses they added, for the sender to take into the group.
+    if (token.startsWith('x.')) {
+      const x = await unpack(token.slice(2));
+      const l = x.l || {};
+      const rows = (x.e || []).slice(0, 50).map((e) => `<div class="row"><span>${esc(e.n || '')}<small>${esc(e.d)}${e.pn ? ' · ' + esc(e.pn) : ''}</small></span><span>${esc((l.cur || '') + Number(e.a).toLocaleString())}</span></div>`).join('');
+      let html = `<section class="hero"><h1>${esc(l.from || ('Expenses from ' + (x.by || '')))}</h1><div class="sub">${esc(l.group || '')}</div></section>`;
+      html += `<section class="card hist">${rows}</section>`;
+      if (/android/i.test(navigator.userAgent)) html += `<div class="pay"><a class="btn" href="${openApp('x=' + encodeURIComponent(token.slice(2)))}">${esc(l.open || 'Add to Barabar')}</a></div>`;
+      html += `<p class="cta"><a href="${play}" rel="noopener">Barabar</a></p>`;
+      msg.remove();
+      app.insertAdjacentHTML('beforeend', html);
+      return;
+    }
+    const s = await unpack(token);
     document.documentElement.dir = s.dir === 'rtl' ? 'rtl' : 'ltr';
     document.title = s.title + ' · Barabar';
     const color = s.tone === 'pay' ? 'var(--pay)' : s.tone === 'get' ? 'var(--get)' : '#fff';
@@ -73,12 +105,64 @@
     // "Open in Barabar": the app imports this hisaab from its side. On Android, Chrome hands
     // the intent link to the app, or falls back to Google Play when it isn't installed.
     if (s.m && /android/i.test(navigator.userAgent)) {
-      const open = `intent://import?t=${encodeURIComponent(token)}#Intent;scheme=barabar;package=com.sainilabs.barabar;S.browser_fallback_url=${encodeURIComponent(play)};end`;
+      const open = openApp('t=' + encodeURIComponent(token));
       html += `<div class="pay"><a class="btn" style="background:transparent;border:2px solid var(--accent);color:var(--accent)" href="${open}">${esc(s.open || 'Open in Barabar')}</a></div>`;
+    }
+    // Groups: any member can add what they paid and send it back as a link.
+    const f = s.f;
+    if (f && f.g && Array.isArray(f.m)) {
+      const t = f.t || {};
+      const opt = (v, label) => `<option value="${esc(v)}">${esc(label)}</option>`;
+      html += `<section class="card"><h2>${esc(t.title)}</h2><p class="hint">${esc(t.hint)}</p>
+        <form class="add" id="add">
+          <label>${esc(t.you)}<input name="by" maxlength="30" required></label>
+          <label>${esc(t.amount)} (${esc(f.cur)})<input name="a" inputmode="decimal" required pattern="[0-9]+([.][0-9]{1,2})?"></label>
+          <label>${esc(t.what)}<input name="n" maxlength="80"></label>
+          <label>${esc(t.paid)}<select name="p">${f.m.map((m) => opt(m[0], m[1])).join('')}</select></label>
+          <label>${esc(t.cat)}<select name="c"><option value=""></option>${(f.c || []).map((c) => opt(c[0], c[1])).join('')}</select></label>
+          <div><div class="hint">${esc(t.split)}</div><div class="who">${f.m.map((m, i) => `<label><input type="checkbox" name="s" value="${esc(m[0])}" checked>${esc(m[1])}</label>`).join('')}</div></div>
+          <button class="btn ghost" type="submit">${esc(t.add)}</button>
+        </form>
+        <div id="list" class="hist"></div>
+        <div class="pay"><button class="btn" id="send" disabled>${esc(t.send)}</button></div>
+      </section>`;
     }
     html += `<p class="cta">${esc(s.footer)}<br><a href="${play}" rel="noopener">${esc(s.cta)}</a></p>`;
     msg.remove();
     app.insertAdjacentHTML('beforeend', html);
+    if (f && f.g && Array.isArray(f.m)) {
+      const t = f.t || {};
+      const names = Object.fromEntries(f.m.map((m) => [m[0], m[1]]));
+      const added = [];
+      const form = document.getElementById('add');
+      const list = document.getElementById('list');
+      const send = document.getElementById('send');
+      const draw = () => {
+        list.innerHTML = added.length ? added.map((e) => `<div class="row"><span>${esc(e.n)}<small>${esc(names[e.p] || '')}</small></span><span>${esc(f.cur + e.a.toLocaleString())}</span></div>`).join('') : '';
+        send.disabled = !added.length;
+      };
+      form.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const d = new FormData(form);
+        const a = Math.round(parseFloat(d.get('a')) * 100) / 100;
+        if (!(a > 0)) return;
+        const all = f.m.map((m) => m[0]);
+        const s2 = d.getAll('s');
+        const id = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
+        added.push({ i: id, d: new Date().toISOString().slice(0, 10), a, n: String(d.get('n') || '').trim(), p: d.get('p'), s: s2.length === all.length || !s2.length ? [] : s2, c: d.get('c') || '', pn: names[d.get('p')] });
+        form.a.value = ''; form.n.value = ''; form.c.value = '';
+        draw();
+      });
+      send.addEventListener('click', async () => {
+        const by = String(form.by.value || '').trim();
+        if (!by) { form.by.focus(); return; }
+        const reply = { v: 1, g: f.g, by, e: added, l: { from: (t.from || '%1$s').replace('%1$s', by), open: t.open, group: s.title, cur: f.cur } };
+        const link = location.origin + location.pathname + '#x.' + await pack(reply);
+        const text = `${s.title}\n${link}`;
+        if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { /* fall back */ } }
+        location.href = 'https://wa.me/?text=' + encodeURIComponent(text);
+      });
+    }
   } catch (e) {
     msg.innerHTML = `This link doesn't hold a hisaab, or it was cut short.<br><br><a href="${play}">Get Barabar, the free hisaab app</a>`;
   }
