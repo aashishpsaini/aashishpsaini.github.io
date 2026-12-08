@@ -52,7 +52,7 @@
 (async function () {
   const app = document.getElementById('app');
   const msg = document.getElementById('msg');
-  const play = 'https://play.google.com/store/apps/details?id=com.sainilabs.barabar';
+  const play = 'https://play.google.com/store/apps/details?id=com.sainilabs.barabar&referrer=utm_source%3Dshared_page%26utm_medium%3Dshare%26utm_campaign%3Dhisaab';
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const safeUrl = (u) => /^(https:\/\/|upi:\/\/)/i.test(u) ? u : '#';
   try {

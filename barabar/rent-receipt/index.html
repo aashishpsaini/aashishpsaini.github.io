@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Rent Receipt Generator for HRA (India): Print or Save as PDF</title>
+<meta name="description" content="Make rent receipts for HRA in a minute: every month from April to March, amount in words, landlord PAN and revenue stamp box. Free, no sign-up, nothing leaves your browser. Print or save as PDF.">
+<link rel="canonical" href="https://aashishpsaini.github.io/barabar/rent-receipt/">
+<meta property="og:title" content="Free Rent Receipt Generator for HRA">
+<meta property="og:description" content="Monthly rent receipts with amount in words, PAN and revenue stamp box. Print or save as PDF. Free, no sign-up.">
+<meta property="og:type" content="website">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Rent Receipt Generator",
+      "url": "https://aashishpsaini.github.io/barabar/rent-receipt/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Is the landlord's PAN needed on rent receipts?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Employers ask for the landlord's PAN when the rent you claim for HRA is more than ₹1,00,000 in the year (about ₹8,333 a month). Below that it is optional." } },
+        { "@type": "Question", "name": "Does a rent receipt need a revenue stamp?",
+          "acceptedAnswer": { "@type": "Answer", "text": "A receipt for a cash payment above ₹5,000 should carry a ₹1 revenue stamp signed by the landlord. Rent paid by UPI, bank transfer or cheque does not need one." } },
+        { "@type": "Question", "name": "How many rent receipts do I need for HRA?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Usually one for every month you claim, so twelve for April to March. Some employers accept one receipt per quarter; check what yours asks for." } },
+        { "@type": "Question", "name": "Is my data saved anywhere?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. The receipts are made in your browser. Nothing you type is sent to a server or stored." } }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+  :root { --paper: #F6F6FA; --card: #fff; --ink: #161A2E; --muted: #676C85; --line: #DDDFEA; --top: #3B4CD0; --bottom: #1D2A85; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --paper: #0E1020; --card: #171A2E; --ink: #E4E5F0; --muted: #9A9EB8; --line: #2A2E48; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 18px 48px; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 6px 0 6px; }
+  h2 { font-size: 21px; margin: 34px 0 8px; }
+  .lead { color: var(--muted); margin: 0 0 18px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--ink); text-decoration: none; }
+  .logo { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, var(--top), var(--bottom)); }
+  form { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+  label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+  label small { font-weight: 400; color: var(--muted); }
+  .full { grid-column: 1 / -1; }
+  input, select, textarea { font: inherit; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); width: 100%; }
+  textarea { min-height: 64px; resize: vertical; }
+  .actions { grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap; }
+  button, a.btn { font: inherit; font-weight: 700; border: 0; border-radius: 14px; padding: 13px 20px; cursor: pointer; text-decoration: none; display: inline-block; }
+  .primary { color: #fff; background: linear-gradient(135deg, var(--top), var(--bottom)); }
+  .ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .note { font-size: 13px; color: var(--muted); grid-column: 1 / -1; margin: -4px 0 0; }
+  .warn { color: #B4560B; }
+  #out { margin-top: 22px; display: grid; gap: 14px; }
+  .receipt { background: #fff; color: #161A2E; border: 1.5px solid #161A2E; border-radius: 6px; padding: 18px 22px; position: relative; break-inside: avoid; page-break-inside: avoid; }
+  .receipt h3 { margin: 0 0 2px; font-size: 18px; letter-spacing: .04em; }
+  .receipt .no { position: absolute; right: 22px; top: 18px; font-size: 13px; color: #555; }
+  .receipt p { margin: 8px 0; }
+  .receipt .sign { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-top: 12px; font-size: 14px; }
+  .stamp { width: 74px; height: 74px; border: 1px dashed #777; display: grid; place-items: center; text-align: center; font-size: 10px; color: #777; }
+  .line { border-top: 1px solid #161A2E; width: 170px; padding-top: 4px; text-align: center; font-size: 12px; }
+  .cta { margin-top: 30px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+  .cta b { display: block; font-size: 18px; margin-bottom: 4px; }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; margin: 8px 0; }
+  summary { font-weight: 700; cursor: pointer; }
+  footer { margin-top: 36px; color: var(--muted); font-size: 14px; }
+  footer a { color: inherit; }
+  @media (max-width: 560px) { form { grid-template-columns: 1fr; } }
+  @media print {
+    body { background: #fff; }
+    main { max-width: none; padding: 0; }
+    .noprint { display: none !important; }
+    #out { margin: 0; gap: 10mm; }
+    .receipt { border-radius: 0; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="noprint">
+    <a class="brand" href="../"><span class="logo" aria-hidden="true"></span>Barabar</a>
+    <h1>Free rent receipt generator for HRA</h1>
+    <p class="lead">One receipt for every month, with the amount in words, the landlord's PAN and a revenue stamp box when it's needed. Print them or save as PDF. Nothing you type leaves this page.</p>
+
+    <form id="f" autocomplete="off">
+      <label>Tenant's name<input name="tenant" required placeholder="Priya Sharma"></label>
+      <label>Landlord's name<input name="landlord" required placeholder="R. K. Gupta"></label>
+      <label>Monthly rent (₹)<input name="rent" type="number" min="1" step="1" required placeholder="15000" inputmode="numeric"></label>
+      <label>Paid by
+        <select name="mode">
+          <option>UPI</option><option>bank transfer</option><option>cheque</option><option>cash</option>
+        </select>
+      </label>
+      <label>From month<input name="from" type="month" required></label>
+      <label>To month<input name="to" type="month" required></label>
+      <label>Landlord's PAN <small>needed above ₹1,00,000 rent a year</small><input name="pan" maxlength="10" placeholder="ABCDE1234F" style="text-transform:uppercase"></label>
+      <label>Receipt dated on <small>day of each month</small><input name="day" type="number" min="1" max="31" value="1" inputmode="numeric"></label>
+      <label class="full">Address of the rented house<textarea name="address" required placeholder="Flat 302, Green Park Apartments, Sector 21, Gurugram 122016"></textarea></label>
+      <p class="note" id="hint"></p>
+      <div class="actions">
+        <button class="primary" type="submit">Make receipts</button>
+        <button class="ghost" type="button" id="print" hidden>Print or save as PDF</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="out" aria-live="polite"></div>
+
+  <div class="noprint">
+    <div class="cta">
+      <b>Landlord, or paying rent every month?</b>
+      Barabar keeps rent and electricity for each tenant, reminds on the due day, and makes these receipts from what was actually paid, a whole year in one tap. It also does milk, maid and udhaar. Free on Android.
+      <br><a class="btn primary" style="margin-top:12px" href="https://play.google.com/store/apps/details?id=com.sainilabs.barabar&amp;referrer=utm_source%3Drent_receipt_page%26utm_medium%3Dweb%26utm_campaign%3Dhra">Get Barabar on Google Play</a>
+    </div>
+
+    <h2>Rent receipts for HRA: what to know</h2>
+    <details open><summary>Is the landlord's PAN needed?</summary>
+      Employers ask for the landlord's PAN when the rent you claim for HRA is more than ₹1,00,000 in the year, about ₹8,333 a month. Below that it is optional. If your landlord has no PAN, employers usually ask for a signed declaration from them instead.</details>
+    <details><summary>Does a rent receipt need a revenue stamp?</summary>
+      A receipt for a cash payment above ₹5,000 should carry a ₹1 revenue stamp signed by the landlord. Rent paid by UPI, bank transfer or cheque does not need one. The receipts here show the stamp box only when it applies.</details>
+    <details><summary>How many receipts do I need?</summary>
+      Usually one for every month you claim: twelve for April to March. Some employers accept one per quarter; check what yours asks for. Submit them with your investment proofs, often between January and March.</details>
+    <details><summary>Who signs the receipt?</summary>
+      The landlord. Print the receipts, have the landlord sign each one (and the stamp, for cash), then scan or photograph them for your employer's portal.</details>
+    <details><summary>Is my data saved anywhere?</summary>
+      No. The receipts are made in your browser. Nothing you type is sent to a server or stored; closing the page clears it.</details>
+    <p style="color:var(--muted);font-size:14px">This page helps you prepare receipts. It is not tax advice: your employer decides what proof it accepts.</p>
+    <footer><a href="../">Barabar</a> · <a href="https://aashishpsaini.github.io/policy/barabar/">Privacy policy</a></footer>
+  </div>
+</main>
+<script>
+(() => {
+  const f = document.getElementById('f');
+  const out = document.getElementById('out');
+  const hint = document.getElementById('hint');
+  const printBtn = document.getElementById('print');
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  // Default: the current financial year, April to March.
+  const now = new Date();
+  const fy = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+  f.from.value = `${fy}-04`;
+  f.to.value = `${fy + 1}-03`;
+
+  const ONES = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen',
+    'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+  const TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+  function under1000(n) {
+    let s = [];
+    if (n >= 100) { s.push(ONES[Math.floor(n / 100)], 'Hundred'); n %= 100; }
+    if (n >= 20) { s.push(TENS[Math.floor(n / 10)]); n %= 10; }
+    if (n > 0) s.push(ONES[n]);
+    return s.join(' ');
+  }
+  // Indian grouping: crore, lakh, thousand.
+  function words(n) {
+    if (n === 0) return 'Zero';
+    const parts = [];
+    const crore = Math.floor(n / 1e7); n %= 1e7;
+    const lakh = Math.floor(n / 1e5); n %= 1e5;
+    const thousand = Math.floor(n / 1000); n %= 1000;
+    if (crore) parts.push(words(crore), 'Crore');
+    if (lakh) parts.push(under1000(lakh), 'Lakh');
+    if (thousand) parts.push(under1000(thousand), 'Thousand');
+    if (n) parts.push(under1000(n));
+    return parts.join(' ');
+  }
+  const inr = n => '₹' + n.toLocaleString('en-IN');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const lastDay = (y, m) => new Date(y, m + 1, 0).getDate();
+  const fmt = (y, m, d) => `${d} ${MONTHS[m]} ${y}`;
+
+  function months(from, to) {
+    let [y, m] = from.split('-').map(Number); m -= 1;
+    const [ty, tmRaw] = to.split('-').map(Number); const tm = tmRaw - 1;
+    const list = [];
+    while ((y < ty || (y === ty && m <= tm)) && list.length < 36) { list.push([y, m]); m++; if (m > 11) { m = 0; y++; } }
+    return list;
+  }
+
+  function update() {
+    const rent = Number(f.rent.value) || 0;
+    const list = f.from.value && f.to.value ? months(f.from.value, f.to.value) : [];
+    const yearly = rent * Math.min(12, list.length || 12);
+    const msgs = [];
+    if (rent * 12 > 100000 && !f.pan.value.trim()) msgs.push('<span class="warn">Rent is above ₹1,00,000 a year, so your employer will likely ask for the landlord\'s PAN.</span>');
+    if (f.mode.value === 'cash' && rent > 5000) msgs.push('Cash above ₹5,000: each receipt gets a box for a ₹1 revenue stamp.');
+    if (list.length) msgs.push(`${list.length} receipt${list.length > 1 ? 's' : ''}, ${inr(rent * list.length)} in all.`);
+    hint.innerHTML = msgs.join(' ');
+  }
+  f.addEventListener('input', update);
+  update();
+
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const v = Object.fromEntries(new FormData(f));
+    const rent = Math.round(Number(v.rent));
+    const pan = v.pan.trim().toUpperCase();
+    const list = months(v.from, v.to);
+    if (!list.length) { hint.innerHTML = '<span class="warn">"To month" should be after "From month".</span>'; return; }
+    const stamp = v.mode === 'cash' && rent > 5000;
+    out.innerHTML = list.map(([y, m], i) => {
+      const day = Math.min(Math.max(1, Number(v.day) || 1), lastDay(y, m));
+      return `<section class="receipt">
+        <h3>RENT RECEIPT</h3><div class="no">No. ${i + 1} · ${MONTHS[m]} ${y}</div>
+        <p>Received with thanks from <b>${esc(v.tenant)}</b> the sum of <b>${inr(rent)}</b> (Rupees ${words(rent)} Only) paid by ${esc(v.mode)}, towards the rent of <b>${esc(v.address)}</b> for the period ${fmt(y, m, 1)} to ${fmt(y, m, lastDay(y, m))}.</p>
+        <p>Landlord: <b>${esc(v.landlord)}</b>${pan ? ` &nbsp;·&nbsp; PAN: <b>${esc(pan)}</b>` : ''}</p>
+        <div class="sign"><span>Date: ${fmt(y, m, day)}</span>${stamp ? '<div class="stamp">Revenue<br>stamp<br>₹1</div>' : ''}<div class="line">Signature of landlord</div></div>
+      </section>`;
+    }).join('');
+    printBtn.hidden = false;
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  printBtn.addEventListener('click', () => window.print());
+})();
+</script>
+</body>
+</html>
